@@ -32,7 +32,7 @@ from .common import (
     register_error_handler,
 )
 
-Dict = DataFactory("dict")  # pylint: disable=invalid-name
+Dict = DataFactory("core.dict")  # pylint: disable=invalid-name
 
 # pylint: disable=no-member
 
@@ -523,7 +523,9 @@ class CastepBaseWorkChain(WorkChain):
         for name, port in self.spec().outputs.items():
             try:
                 node = (
-                    self.ctx.restart_calc.get_outgoing(link_label_filter=name)
+                    self.ctx.restart_calc.base.links.get_outgoing(
+                        link_label_filter=name
+                    )
                     .one()
                     .node
                 )

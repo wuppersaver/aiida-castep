@@ -539,5 +539,5 @@ def dos_from_bands(bands, smearing, npoints):
         y_units=["eV^-1"] * nspin,
     )
 
-    out.set_attribute("fermi_energy", bands.get_attribute("efermi"))
+    out.base.attributes.set("fermi_energy", bands.base.attributes.get("efermi"))
     return out

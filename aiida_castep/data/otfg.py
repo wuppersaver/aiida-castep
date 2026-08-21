@@ -13,6 +13,17 @@ OLD_OTFGGROUP_TYPE = "data.castep.otfg.family"
 OTFGGROUP_TYPE = "castep.otfg"
 
 
+def element_filter(element):
+    """Build a QueryBuilder filter for an ``element`` attribute.
+
+    SQLite-backed profiles cannot compare a JSON column against ``None``, so a
+    missing element has to be matched with ``of_type`` instead of ``==``.
+    """
+    if element is None:
+        return {"of_type": "null"}
+    return {"==": element}
+
+
 class OTFGGroup(Group):
     """Class representing an OTFGGroup"""
 
@@ -26,7 +37,7 @@ def migrate_otfg_family():
     migrated = []
     created = []
     for (old_group,) in q.iterall():
-        new_group, created = OTFGGroup.objects.get_or_create(
+        new_group, created = OTFGGroup.collection.get_or_create(
             label=old_group.label, description=old_group.description
         )
         new_group.add_nodes(list(old_group.nodes))
@@ -77,7 +88,7 @@ def upload_otfg_family(entries, group_label, group_description, stop_if_existing
             OTFGData,
             filters={
                 "attributes.otfg_entry": {"==": setting},
-                "attributes.element": {"==": element},
+                "attributes.element": element_filter(element),
             },
         )
         existing_otfg = qb.first()
@@ -90,7 +101,7 @@ def upload_otfg_family(entries, group_label, group_description, stop_if_existing
                 UspData,
                 filters={
                     "attributes.md5sum": {"==": setting},
-                    "attributes.element": {"==": element},
+                    "attributes.element": element_filter(element),
                 },
             )
             existing_otfg = qb.first()
@@ -224,11 +235,11 @@ class OTFGData(Data):
         """Set the full string of OTFGData instance"""
         if self.element is None:
             self.set_element("LIBRARY")
-        self.set_attribute("otfg_entry", str(otfg_entry))
+        self.base.attributes.set("otfg_entry", str(otfg_entry))
 
     def set_element(self, element):
         """Set the element of OTFGData instance"""
-        self.set_attribute("element", str(element))
+        self.base.attributes.set("element", str(element))
 
     def store(self, *args, **kwargs):
         self._validate()
@@ -236,12 +247,12 @@ class OTFGData(Data):
 
     @property
     def string(self):
-        return self.get_attribute("otfg_entry", None)
+        return self.base.attributes.get("otfg_entry", None)
 
     @property
     def element(self):
         """Element of the OTFG. May not be available"""
-        return self.get_attribute("element", None)
+        return self.base.attributes.get("element", None)
 
     @property
     def entry(self):
@@ -270,7 +281,7 @@ class OTFGData(Data):
             cls,
             filters={
                 "attributes.otfg_entry": {"==": string},
-                "attributes.element": {"==": element},
+                "attributes.element": element_filter(element),
             },
         )
 
@@ -295,7 +306,7 @@ class OTFGData(Data):
         """
         Return the OTFGData group with the given name.
         """
-        return OTFGGroup.objects.get(label=group_label)
+        return OTFGGroup.collection.get(label=group_label)
 
     @classmethod
     def get_otfg_groups(cls, filter_elements=None, user=None):

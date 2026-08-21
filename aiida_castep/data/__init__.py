@@ -90,7 +90,9 @@ def _get_pseudos_from_aiida_pseudo(structure, label):
     """
 
     try:
-        group = Group.objects.get(label=label, type_string={"like": "pseudo.family%"})
+        group = Group.collection.get(
+            label=label, type_string={"like": "pseudo.family%"}
+        )
     except NotExistent:
         return []
 

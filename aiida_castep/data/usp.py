@@ -262,23 +262,23 @@ class UspData(SinglefileData):
                 pass
 
         md5sum = md5_file(file)
-        self.set_attribute("md5", md5sum)
+        self.base.attributes.set("md5", md5sum)
         super().set_file(file, filename)
 
     def set_element(self, element):
         """
         Set the element
         """
-        self.set_attribute("element", element)
+        self.base.attributes.set("element", element)
 
     @property
     def element(self):
-        return self.get_attribute("element", None)
+        return self.base.attributes.get("element", None)
 
     @property
     def md5sum(self):
         """MD5 sum of the usp/recpot file"""
-        return self.get_attribute("md5", None)
+        return self.base.attributes.get("md5", None)
 
     @property
     def string(self):
@@ -292,7 +292,7 @@ class UspData(SinglefileData):
         """
         from .otfg import OTFGGroup
 
-        return OTFGGroup.objects.get(label=group_label)
+        return OTFGGroup.collection.get(label=group_label)
 
     @classmethod
     def get_usp_groups(cls, filter_elements=None, user=None):
@@ -350,7 +350,7 @@ class UspData(SinglefileData):
         if attr_element is None:
             raise ValidationError("No element is set")
 
-        attr_md5 = self.get_attribute("md5", None)
+        attr_md5 = self.base.attributes.get("md5", None)
         if self.md5sum is None:
             raise ValidationError("attribute 'md5' not set.")
 

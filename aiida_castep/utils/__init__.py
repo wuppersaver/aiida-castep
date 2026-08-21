@@ -330,8 +330,8 @@ def export_calculation(node, output_dir, prefix=None):
             seedname = node.get_option("seedname")
         except AttributeError:
             seedname = None
-        for objname in node.list_object_names():
-            if node.get_object(objname).file_type != FileType.FILE:
+        for objname in node.base.repository.list_object_names():
+            if node.base.repository.get_object(objname).file_type != FileType.FILE:
                 continue
             with node.base.repository.open(objname, mode="rb") as fsource:
                 if prefix and Path(objname).stem == seedname:

@@ -58,7 +58,9 @@ class RetrievedFileManager:
             self.tmp_folder = None
             self.tmp_content_names = []
 
-        self.perm_content_names = self.node.list_object_names()
+        # `self.node` is a CalcJobNode: the bare repository shortcuts are
+        # deprecated on process nodes, only Data nodes keep them.
+        self.perm_content_names = self.node.base.repository.list_object_names()
         self.all_content_names = self.perm_content_names + self.tmp_content_names
 
     @contextmanager
@@ -147,9 +149,11 @@ class CastepParser(Parser):
         for fname in filenames:
             if not fname.endswith(".err"):
                 continue
-            file_contents = list(filter(None, output_folder.get_object_content(fname).split("\n")))
+            file_contents = list(
+                filter(None, output_folder.get_object_content(fname).split("\n"))
+            )
             if "continuing with calculation" not in file_contents[-1]:
-                err_filenames.append(fname)             
+                err_filenames.append(fname)
         if err_filenames:
             exit_code_1 = "ERROR_CASTEP_ERROR"
 
@@ -307,7 +311,9 @@ class CastepParser(Parser):
                     traj.set_trajectory(
                         stepids=np.asarray(stepids),
                         cells=np.asarray(cells),
-                        symbols=np.asarray(symbols),
+                        # aiida-core >= 2.x validates this as a plain list and
+                        # rejects an ndarray outright.
+                        symbols=[str(symbol) for symbol in symbols],
                         positions=np.asarray(positions),
                     )
                     # Save the rest
@@ -330,9 +336,7 @@ class CastepParser(Parser):
                 traj.set_trajectory(
                     stepids=np.asarray([1]),
                     cells=np.asarray([input_structure.cell]),
-                    symbols=np.asarray(
-                        [site.kind_name for site in input_structure.sites]
-                    ),
+                    symbols=[site.kind_name for site in input_structure.sites],
                     positions=np.asarray(
                         [[site.position for site in input_structure.sites]]
                     ),
@@ -460,7 +464,7 @@ def bands_to_bandsdata(bands_info, kpoints, bands):
     # This is needs as we need to know the number of electrons
     # and the fermi energy
     for key, value in bands_info.items():
-        bands_node.set_attribute(key, value)
+        bands_node.base.attributes.set(key, value)
     return bands_node
 
 
@@ -485,6 +489,6 @@ def bands_from_castepbin(seedname, fmanager):
     bands_node.set_kpoints(kpoints, weights=weights)
     bands_node.set_bands(eigenvalues, occupations=occupancies, units="eV")
     bands_node.set_cell(binfile.cell, pbc=(True, True, True))
-    bands_node.set_attribute("efermi", efermi)
+    bands_node.base.attributes.set("efermi", efermi)
 
     return bands_node

@@ -5,6 +5,10 @@ This module does not have top level AiiDA orm imports
 import os
 import re
 
+#: CASTEP OTFG library names that carry no version number, so they cannot be
+#: recognised by the ``<letters><digits>`` pattern used for e.g. ``C19``.
+UNVERSIONED_OTFG_LIBRARIES = ("HARD", "MS", "SOFT")
+
 
 def split_otfg_entry(otfg):
     """
@@ -14,7 +18,7 @@ def split_otfg_entry(otfg):
     otfg = otfg.strip()
     # Check it is a library
     lib = re.match(r"^[A-Za-z]+\d+$", otfg)
-    if lib:
+    if lib or otfg.upper() in UNVERSIONED_OTFG_LIBRARIES:
         element = "LIBRARY"
         return element, otfg
 

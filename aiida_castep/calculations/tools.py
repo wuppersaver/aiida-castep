@@ -121,7 +121,7 @@ def castep_input_summary(calc):
     out_info = {}
     # Check what is passed
     if isinstance(calc, CalcJobNode):
-        inp_dict = calc.get_incoming(
+        inp_dict = calc.base.links.get_incoming(
             link_type=(LinkType.INPUT_CALC, LinkType.INPUT_WORK)
         ).nested()
         options = calc.get_options()
@@ -176,7 +176,9 @@ def castep_input_summary(calc):
 
     # Show the parent calculation whose RemoteData is linked to the node
     if in_remote is not None:
-        input_calc = [n.node for n in in_remote.get_incoming(link_type=LinkType.CREATE)]
+        input_calc = [
+            n.node for n in in_remote.base.links.get_incoming(link_type=LinkType.CREATE)
+        ]
         assert (
             len(input_calc) < 2
         ), "More than one JobCalculation found, something seriously wrong"
@@ -296,7 +298,10 @@ def create_restart(
     elif isinstance(inputs, ProcessBuilder):
         builder = inputs._process_class.get_builder()
 
-    builder._update(inputs)
+    # `_merge`, not `_update`: aiida-core's `_update` replaces a nested
+    # namespace wholesale, so copying `metadata` across would wipe the
+    # `options.resources` the builder was constructed with and fail validation.
+    builder._merge(inputs)
 
     # Update list
     update = {}

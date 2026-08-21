@@ -101,10 +101,12 @@ class MockOutput:
         tmpwork = tempfile.mkdtemp()
         retrieved = calcjob.outputs.retrieved
         for node in [retrieved, calcjob]:
-            for nm in node.list_object_names():
+            # `node` is a FolderData on one pass and a CalcJobNode on the
+            # next; `base.repository` is the API both still support.
+            for nm in node.base.repository.list_object_names():
                 if nm.startswith(".") or nm.startswith("_"):
                     continue
-                with node.open(nm) as fin:
+                with node.base.repository.open(nm) as fin:
                     fpath = Path(tmpwork) / nm
                     fpath.write_text(fin.read())
 

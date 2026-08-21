@@ -317,7 +317,7 @@ def copy_from_aiida(name: str, node, dst: Path):
 
     This is a recursive function so directory copying also works.
     """
-    obj = node.get_object(name)
+    obj = node.base.repository.get_object(name)
 
     # If it is a directory, copy the contents one by one
     if obj.file_type == FileType.DIRECTORY:
