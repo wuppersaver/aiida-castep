@@ -1,11 +1,18 @@
 """
 Collection of fixtures for basic setup
 """
+# aiida-core >= 2.0 ships its fixtures at `aiida.tools.pytest_fixtures`, and
+# `clear_database_before_test` became `aiida_profile_clean`. Registering the
+# plugin (rather than importing individual fixtures) is what pulls in their
+# own dependencies, e.g. `aiida_manager`. pytest requires `pytest_plugins` to
+# be declared in the top-level conftest.
 import shutil
 import tempfile
 from pathlib import Path
 
 import pytest
+
+pytest_plugins = ["aiida.tools.pytest_fixtures"]
 
 
 @pytest.fixture(scope="module")

@@ -11,10 +11,6 @@ from aiida import __version__ as AIIDA_VERSION
 from aiida.common import AttributeDict
 from aiida.common.exceptions import NotExistent
 from aiida.common.links import LinkType
-from aiida.manage.tests.pytest_fixtures import (
-    aiida_profile,
-    clear_database_before_test,
-)
 from aiida.orm import (
     CalcJobNode,
     Code,
@@ -32,6 +28,13 @@ from aiida_castep.calculations.castep import CastepCalculation
 from aiida_castep.data.otfg import OTFGData
 
 from ..utils import get_sto_structure
+
+
+@pytest.fixture
+def clear_database_before_test(aiida_profile_clean):
+    """Backwards-compatible alias for `aiida_profile_clean`."""
+    yield aiida_profile_clean
+
 
 this_folder = Path(__file__).parent
 
@@ -165,7 +168,7 @@ def db_test_app(aiida_profile):
     workdir = tempfile.mkdtemp()
     app = CastepTestApp(aiida_profile, workdir)
     yield app
-    aiida_profile.reset_db()
+    aiida_profile.reset_storage()
     shutil.rmtree(workdir)
 
 
